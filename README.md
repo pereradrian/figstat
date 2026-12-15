@@ -14,11 +14,11 @@ FigStat is an independent project. It is not made by, affiliated with or endorse
 
 ## Start
 
-**Without Python:** download the package for your system from [Releases](https://github.com/pereradrian/figstat/releases), unpack it and start `FigStat`.
+**Windows, without Python:** download `FigStat-windows.zip` from [Releases](https://github.com/pereradrian/figstat/releases), unzip it and start `FigStat.exe`.
 
-The packages are not code-signed yet, so Windows and macOS may ask you to confirm the first start. On Windows choose *More info*, then *Run anyway*. On macOS, allow it under *System Settings, Privacy & Security*.
+The package is not code-signed yet, so Windows may ask you to confirm the first start: choose *More info*, then *Run anyway*.
 
-**With Python 3.11 or newer:**
+**With Python 3.11 or newer** (also macOS and Linux, not tested yet):
 
 ```
 pip install https://github.com/pereradrian/figstat/archive/refs/heads/main.zip
