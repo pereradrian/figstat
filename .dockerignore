@@ -1,0 +1,11 @@
+.git
+data
+tests
+docs
+demo-data
+build
+dist
+**/__pycache__
+*.pem
+*.env
+secrets

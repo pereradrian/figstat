@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FigStat</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1f2733;--mut:#5f6b7d;--bd:#d9dfea;--ac:#3a5f9f;--ac2:#9b3a45;--soft:#e8eef8;--ok:#1a7f4b;--wn:#b7791f;--er:#b83a3a}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b2029;--tx:#e6e9ef;--mut:#9aa5b6;--bd:#2b3340;--ac:#86a4da;--ac2:#d17f89;--soft:#222c3d;--ok:#4cc38a;--wn:#e0b04a;--er:#ef7b73}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+a{color:var(--ac);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:4px 9px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}button.danger:hover{border-color:var(--er);color:var(--er)}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--bd);border-top:3px solid var(--ac);background:var(--card);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--ac2) 55%,transparent)}
+header h1{font-size:16px;margin:0;color:var(--ac);cursor:pointer}header .sp{flex:1}
+.banner{background:color-mix(in srgb,var(--wn) 14%,var(--card));border-bottom:1px solid var(--bd);padding:5px 16px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-top:2px solid color-mix(in srgb,var(--ac) 45%,var(--bd));border-radius:10px;padding:14px 16px;margin:14px auto;max-width:1000px}
+.center{max-width:420px;margin:50px auto}.center input{width:100%;margin:3px 0 8px}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 84px)}
+nav{border-right:1px solid var(--bd);background:var(--card);padding:10px;overflow:auto}
+nav h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:14px 4px 4px}
+nav .it{display:block;padding:4px 8px;border-radius:6px;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav .it:hover{background:var(--bg);text-decoration:none}
+nav .it.on{background:var(--soft);color:var(--ac);font-weight:600;box-shadow:inset 3px 0 0 var(--ac)}nav .add{width:100%;margin-top:4px}
+main{padding:14px 18px;overflow:auto;min-width:0}
+.welcome{border:1px dashed var(--bd);border-radius:10px;padding:14px;margin-top:10px}.welcome h3{margin:0 0 6px}
+.migr{border-top-color:var(--ok,#3c9);max-width:none;margin:0 0 14px}
+body.dropping::after{content:"Drop the Prism file to open it";position:fixed;inset:12px;border:3px dashed var(--ac);border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--bg,#111) 80%,transparent);pointer-events:none;z-index:99}
+img.gr.edit{cursor:pointer}
+.badge{font-size:11px;border:1px solid var(--wn);color:var(--wn);border-radius:9px;padding:0 6px;margin-left:4px}
+table.g{border-collapse:collapse}table.g th,table.g td{border:1px solid var(--bd);padding:0}table.g th{background:var(--soft);font-weight:500;padding:3px 6px;font-size:12px}
+table.g input{border:0;border-radius:0;width:84px;padding:4px 6px;background:transparent}table.g input:focus{outline:2px solid var(--ac);outline-offset:-2px}
+table.g input.ex{text-decoration:line-through;color:var(--mut)}table.g .rt{background:var(--bg)}
+table.r{border-collapse:collapse;margin:6px 0}table.r th,table.r td{border-bottom:1px solid var(--bd);padding:3px 10px;text-align:left;vertical-align:top}table.r th{color:var(--mut);font-weight:500;background:var(--soft)}
+.scroll{overflow:auto;max-width:100%;max-height:60vh}
+dl{display:grid;grid-template-columns:minmax(150px,260px) 1fr;gap:3px 12px;margin:6px 0}dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+.sig{color:var(--ok);font-weight:600}.ns{color:var(--mut)}.err{color:var(--er)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+img.gr{max-width:100%;border:1px solid var(--bd);border-radius:6px;background:#fff}.thumbs{display:flex;gap:12px;flex-wrap:wrap}.thumbs img{width:250px;cursor:pointer}
+.sm{font-size:12px;color:var(--mut)}h2{font-size:16px;margin:4px 0 10px;color:var(--ac)}h4{margin:14px 0 4px}
+.graphwrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.inspector{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;max-height:78vh;overflow:auto}
+.field{display:block;margin:6px 0}.field>span{display:block;font-size:12px;color:var(--mut)}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%}
+.field.chk{display:flex;gap:6px;align-items:center}.field.chk>span{display:inline;color:var(--tx);font-size:13px}
+dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);padding:0;width:min(760px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(10,15,25,.45)}.dh{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--bd)}.dh h2{margin:0}.db{padding:12px 16px;overflow:auto;max-height:72vh}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pick{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;display:block;width:100%}.pick:hover{border-color:var(--ac);background:var(--soft)}.pick.on{border-color:var(--ac);background:var(--soft)}.pick b{display:block}
+@media(max-width:800px){.layout,.graphwrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--bd)}}
+</style></head><body>
+<div id="app"></div><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=$("#app"),dlg=$("#dlg");let S={user:null,demo:false,pid:null,ov:null,view:null,account:null,cat:null,calc:null};
+// ---------- API ----------
+async function api(method,path,body,raw){
+ const o={method,headers:{"X-FigStat":"1"}};
+ if(raw!==undefined){o.body=raw;o.headers["Content-Type"]="application/octet-stream"}else if(body!==undefined){o.body=JSON.stringify(body);o.headers["Content-Type"]="application/json"}
+ const r=await fetch("/api"+path,o);let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&S.user){S.user=null;showLogin(j.error&&j.error!=="login required"?j.error:"Session ended, please sign in again.")}
+ if(!r.ok)throw new Error(j.error||r.statusText);return j}
+const guard=f=>async(...a)=>{try{await f(...a)}catch(e){alert(e.message)}};
+// ---------- dialogs and form fields ----------
+function modal(title,html){dlg.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button data-close>Close</button></div><div class="db">${html}</div>`;
+ dlg.querySelector("[data-close]").onclick=()=>dlg.close();if(!dlg.open)dlg.showModal();return dlg.querySelector(".db")}
+function field(f,value,columns){const v=value??f.default??"",n=esc(f.name);
+ if(f.type==="bool")return `<label class="field chk"><input type="checkbox" data-f="${n}" ${v===true?"checked":""}> <span>${esc(f.label)}</span></label>`;
+ if(f.type==="select")return `<label class="field"><span>${esc(f.label)}</span><select data-f="${n}">${f.options.map(o=>`<option value="${esc(o[0])}" ${String(v)===String(o[0])?"selected":""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+ if(f.type==="column")return `<label class="field"><span>${esc(f.label)}</span><select data-f="${n}" data-int="1">${f.optional?'<option value="">(none)</option>':""}${(columns||[]).map((c,i)=>`<option value="${i}" ${String(value??(f.optional?"":f.default))===String(i)?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`;
+ if(f.type==="columns"||f.type==="variables"){const on=value??(f.type==="columns"?(columns||[]).map((_,i)=>i):[]);
+  return `<div class="field"><span>${esc(f.label)}</span>${(columns||[]).map((c,i)=>`<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-m="${n}" value="${i}" ${on.includes(i)?"checked":""}> ${esc(c)}</label>`).join("")}</div>`}
+ return `<label class="field"><span>${esc(f.label)}</span><input type="${f.type==="number"?"number":"text"}" ${f.type==="number"?'step="any"':""} data-f="${n}" value="${esc(v)}"></label>`}
+function read(root,fields){const out={};for(const f of fields){
+  if(f.type==="columns"||f.type==="variables"){out[f.name]=$$(`[data-m="${f.name}"]`,root).filter(c=>c.checked).map(c=>+c.value);continue}
+  const e=root.querySelector(`[data-f="${f.name}"]`);if(!e)continue;
+  out[f.name]=e.type==="checkbox"?e.checked:e.dataset.int?(e.value===""?"":+e.value):e.value}
+ return out}
+// ---------- sign-in ----------
+async function showLogin(msg,info){
+ let p={providers:[]};try{p=await api("GET","/auth/providers")}catch(e){}
+ app.innerHTML=`<div class="card center"><h2>FigStat</h2><p class="err" id="lm"></p><p class="sig" id="li"></p>
+ ${p.password?'<input id="pe" type="email" autocomplete="username" placeholder="you@organisation.org"><input id="pp" type="password" autocomplete="current-password" placeholder="password"><button class="pri" id="pgo" style="width:100%">Sign in</button>':""}
+ ${p.demo?`<h4>Try the demo</h4><p class="sm">Example projects you can change freely. Your changes are private, are not saved and cannot alter the examples.</p>
+ <input id="du" placeholder="demo user" autocomplete="username"><input id="dp" type="password" placeholder="demo password" autocomplete="current-password"><button class="pri" id="dm" style="width:100%">Enter the demo</button><hr>`:""}
+ ${p.providers.map(x=>`<p><a href="/auth/login/${esc(x.id)}"><button class="pri" style="width:100%">Continue with ${esc(x.label)}</button></a></p>`).join("")}
+ ${p.email?'<label class="sm">Get a sign-in link by e-mail</label><input id="em" type="email" autocomplete="email" placeholder="you@organisation.org"><button id="send" style="width:100%">Send me a link</button>':""}
+ ${p.dev?'<hr><p class="sm">Local development only:</p><input id="dv" type="email" placeholder="account e-mail"><button id="dgo" style="width:100%">Dev sign-in, no password</button>':""}
+ <p class="sm"><a href="/site/" target="_blank">About FigStat and documentation</a></p></div>`;
+ $("#lm").textContent=msg||"";$("#li").textContent=info||"";
+ const enter=async(path,body)=>{try{await api("POST",path,body);await boot()}catch(e){$("#lm").textContent=e.message}};
+ if($("#dm")){const go=()=>enter("/auth/demo",{user:$("#du").value.trim(),password:$("#dp").value});$("#dm").onclick=go;$("#dp").onkeydown=e=>{if(e.key==="Enter")go()}}
+ if($("#em"))$("#send").onclick=async()=>{try{const r=await api("POST","/auth/email",{email:$("#em").value.trim()});showLogin("",r.message)}catch(e){showLogin(e.message)}};
+ if($("#pgo")){const go=()=>enter("/auth/password",{email:$("#pe").value.trim(),password:$("#pp").value});$("#pgo").onclick=go;$("#pp").onkeydown=e=>{if(e.key==="Enter")go()}}
+ if($("#dgo"))$("#dgo").onclick=()=>enter("/auth/dev",{email:$("#dv").value.trim()})}
+function confirmSignin(tok){
+ app.innerHTML=`<div class="card center"><h2>FigStat</h2><p>Complete your sign-in on this device.</p><button class="pri" id="ok" style="width:100%">Sign in</button></div>`;
+ $("#ok").onclick=async()=>{try{await api("POST","/auth/email/verify",{token:tok});await boot()}catch(e){showLogin(e.message)}}}
+async function boot(){
+ const h=location.hash;
+ if(h.startsWith("#signin=")){const tok=decodeURIComponent(h.slice(8));history.replaceState(null,"",location.pathname);return confirmSignin(tok)}
+ let err="";if(h.startsWith("#error=")){err=decodeURIComponent(h.slice(7));history.replaceState(null,"",location.pathname)}
+ const s=await api("GET","/session");S.local=!!s.local;S.folder=s.folder;if(!s.user)return showLogin(err);S.user=s.user;S.demo=s.demo;S.account=s.account;
+ S.cat=await api("GET","/catalog");await home();if(!S.local)flushFeedback()}
+// ---------- account (shared server) ----------
+function account(){const has=S.account&&S.account.has_password;
+ const b=modal("Account",`<p>${esc(S.user)}${S.account&&S.account.name?" · "+esc(S.account.name):""}</p><h4>${has?"Change password":"Set a password"}</h4>
+ ${has?'<input type="password" id="po" placeholder="current password" autocomplete="current-password">':""}
+ <input type="password" id="pn" placeholder="new password (10 characters or more)" autocomplete="new-password"><div class="row"><button class="pri" id="pc">Save</button><span id="pm"></span></div>
+ <p class="sm">Your sessions in other browsers end.</p>`);
+ b.querySelector("#pc").onclick=async()=>{const m=b.querySelector("#pm"),old=b.querySelector("#po");try{await api("POST","/account/password",{old:old?old.value:"",new:b.querySelector("#pn").value});S.account.has_password=true;account();dlg.querySelector("#pm").innerHTML='<span class="sig">Saved.</span>'}catch(e){m.innerHTML=`<span class="err">${esc(e.message)}</span>`}}}
+// ---------- header, feedback, help, calculators ----------
+function top_bar(middle){return `<header><h1 data-home>FigStat</h1>${middle||""}<span class="sp"></span>
+ <button data-calc>Calculators</button><button data-help>Help</button>${S.local?"":"<button data-fb>Request a change</button>"}${S.local||S.demo?"":"<button data-acc>Account</button>"}
+ <span class="sm">${S.local?"":esc(S.user)}</span><button data-out>${S.local?"Quit FigStat":"Sign out"}</button></header>
+ ${S.demo?'<div class="banner"><b>Demo.</b> Change anything: your copy is private, nothing is saved, the examples stay as they are. <button data-reset>Reset examples</button></div>':""}`}
+function wire_top(){
+ $("[data-home]").onclick=()=>home();$("[data-calc]").onclick=()=>calculators();$("[data-help]").onclick=()=>help();if($("[data-fb]"))$("[data-fb]").onclick=()=>feedback();if($("[data-acc]"))$("[data-acc]").onclick=account;
+ $("[data-out]").onclick=async()=>{if(S.local){await api("POST","/quit",{});app.innerHTML='<div class="card" style="max-width:520px;margin:60px auto"><p>FigStat has stopped. You can close this tab.</p></div>';return}await api("POST","/logout",{});S.user=null;S.account=null;showLogin()};
+ const r=$("[data-reset]");if(r)r.onclick=guard(async()=>{if(confirm("Discard your changes and reload the examples?")){await api("POST","/demo/reset",{});home()}})}
+// change requests stay in this browser until the server acknowledges them
+const pending=()=>{try{return JSON.parse(localStorage.getItem("figstat.feedback")||"[]")}catch(e){return[]}};
+const keep=list=>localStorage.setItem("figstat.feedback",JSON.stringify(list));
+async function flushFeedback(){for(const m of pending()){try{const r=await api("POST","/feedback",m);if(r.received===m.id)keep(pending().filter(x=>x.id!==m.id))}catch(e){return false}}return true}
+function feedback(){const b=modal("Request a change",`<p class="sm">Tell the people who run this server what you would need changed or added.</p><textarea id="fbt" rows="6" style="width:100%" maxlength="4000"></textarea><div class="row"><button class="pri" id="fbs">Send</button><span id="fbm"></span></div>`);
+ b.querySelector("#fbs").onclick=async()=>{const text=b.querySelector("#fbt").value.trim();if(!text)return;
+  keep([...pending(),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),text,context:S.pid||"home"}]);
+  const ok=await flushFeedback();b.querySelector("#fbm").innerHTML=ok?'<span class="sig">Received.</span>':'<span class="err">Not received yet: kept in this browser and sent again later.</span>';
+  if(ok)b.querySelector("#fbt").value=""}}
+function help(){const g=S.cat.guides,b=modal("Help",`<p class="sm"><a href="/site/docs" target="_blank">Full documentation</a> · <a href="https://github.com/pereradrian/figstat" target="_blank" rel="noopener">Source code</a> (free software, AGPL-3.0)</p><div class="row">${g.map((x,i)=>`<button data-g="${i}">${esc(x.title)}</button>`).join("")}</div><div id="hb"></div>`);
+ const show=i=>b.querySelector("#hb").innerHTML=`<h4>${esc(g[i].title)}</h4>${g[i].paragraphs.map(p=>`<p>${esc(p)}</p>`).join("")}`;
+ $$("[data-g]",b).forEach(x=>x.onclick=()=>show(+x.dataset.g));show(0)}
+function calculators(){const list=S.cat.calculators,groups=[...new Set(list.map(c=>c.group))];
+ const b=modal("Calculators",`<label class="field"><span>Calculator</span><select id="cs">${groups.map(g=>`<optgroup label="${esc(g)}">${list.filter(c=>c.group===g).map(c=>`<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("")}</optgroup>`).join("")}</select></label><div id="cf"></div><div class="row"><button class="pri" id="cr">Calculate</button></div><div id="co"></div>`);
+ const sel=b.querySelector("#cs"),cur=()=>list.find(c=>c.id===sel.value);
+ const draw=()=>{S.calc=sel.value;b.querySelector("#cf").innerHTML=cur().fields.map(f=>field(f)).join("");b.querySelector("#co").innerHTML=""};
+ if(S.calc)sel.value=S.calc;sel.onchange=draw;draw();
+ b.querySelector("#cr").onclick=async()=>{const o=b.querySelector("#co");try{const r=await api("POST","/calc/"+sel.value,read(b,cur().fields));o.innerHTML=render_result(r.result)}catch(e){o.innerHTML=`<p class="err">${esc(e.message)}</p>`}}}
+// ---------- home ----------
+async function home(note){
+ S.pid=null;const d=await api("GET","/projects");
+ const rows=d.projects.map(p=>`<tr><td><a data-open="${esc(p.id)}">${esc(p.id.replace(/-/g," "))}</a>${p.example?' <span class="badge">example</span>':""}</td>
+  <td class="sm">${p.modified?new Date(p.modified*1000).toLocaleString():""}</td><td><a href="/api/projects/${encodeURIComponent(p.id)}/download.pzfx">download .pzfx</a> · <a data-del="${esc(p.id)}" class="err">delete</a></td></tr>`).join("");
+ app.innerHTML=top_bar()+`<div class="card"><h2>Projects</h2>${note?`<p class="sm">${note}</p>`:""}
+ <div class="row"><button class="pri" id="new">New project</button><button id="upb" title="Data tables come in with a graph each; you can also drop the file anywhere on this page">Open a Prism file (.pzfx, .prism)…</button><input type="file" id="up" accept=".pzfx,.prism,.xml" hidden>${S.demo||S.local?"":'<button id="grp">Groups</button>'}</div>${S.local?`<p class="sm">Your projects are files on this computer, in <code>${esc(S.folder)}</code>.</p>`:""}
+ ${rows?`<table class="r"><tr><th>Project</th><th>Modified</th><th></th></tr>${rows}</table>`:`<div class="welcome"><h3>Welcome to FigStat</h3><p>Coming from GraphPad Prism? Open your <b>.pzfx</b> or <b>.prism</b> files: the data tables come in with a graph each, and FigStat suggests the usual analysis for every table. You can also drop a file anywhere on this page.</p>
+ <div class="row"><button class="pri" id="w_up">Open a Prism file…</button><button id="w_demo">Explore an example project</button><button id="w_new">Start an empty project</button></div></div>`}</div>
+ ${d.shared.length?`<div class="card"><h2>Shared with me</h2><table class="r"><tr><th>Project</th><th>Owner</th><th>Access</th></tr>${d.shared.map(p=>`<tr><td><a data-open="${esc(p.id)}">${esc(p.name)}</a></td><td>${esc(p.owner)}</td><td>${esc(p.role)}</td></tr>`).join("")}</table></div>`:""}`;
+ wire_top();
+ $("#new").onclick=()=>{const b=modal("New project",`<label class="field"><span>Name</span><input type="text" id="pn" value="My project"></label><label class="field chk"><input type="checkbox" id="pd"> <span>Start with example data</span></label><button class="pri" id="pc">Create</button>`);
+  b.querySelector("#pc").onclick=guard(async()=>{const r=await api("POST","/projects",{name:b.querySelector("#pn").value,demo:b.querySelector("#pd").checked});dlg.close();openProject(r.id)})};
+ $("#up").onchange=guard(async e=>{const f=e.target.files[0];e.target.value="";if(f)await import_file(f)});
+ $("#upb").onclick=()=>$("#up").click();
+ if($("#w_up")){$("#w_up").onclick=()=>$("#up").click();$("#w_new").onclick=()=>$("#new").click();
+  $("#w_demo").onclick=guard(async()=>{const r=await api("POST","/projects",{name:"Example project",demo:true});openProject(r.id)})}
+ if($("#grp"))$("#grp").onclick=guard(groups);
+ $$("[data-open]").forEach(a=>a.onclick=guard(()=>openProject(a.dataset.open)));
+ $$("[data-del]").forEach(a=>a.onclick=guard(async()=>{if(confirm("Delete project "+a.dataset.del+"?"+(S.demo?"":" This cannot be undone."))){await api("DELETE","/projects/"+encodeURIComponent(a.dataset.del));home()}}))}
+async function import_file(f){
+ if(!/\.(pzfx|prism|xml)$/i.test(f.name))throw new Error("FigStat opens Prism files (.pzfx, .prism). For Excel or CSV, open a project and use New table.");
+ const r=await api("POST","/projects/upload?name="+encodeURIComponent(f.name),undefined,await f.arrayBuffer());
+ S.imported={pid:r.id,file:f.name,newer:/\.prism$/i.test(f.name),note:r.note||"",unmodeled:r.unmodeled||[]};await openProject(r.id)}
+// Drop a Prism file on the projects page to open it
+document.addEventListener("dragover",e=>{if(S.user&&S.pid==null&&e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();document.body.classList.add("dropping")}});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("dropping")});
+document.addEventListener("drop",e=>{document.body.classList.remove("dropping");if(!S.user||S.pid!=null||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();guard(()=>import_file(e.dataTransfer.files[0]))()});
+// The analysis a Prism user most often runs on each kind of table
+function suggest(t){const n=(t.columns||[]).length;
+ return {column:n===2?["ttest"]:n>2?["anova1","kruskal"]:["descriptive"],grouped:["anova2"],xy:["nonlin","linreg"],contingency:["contingency"],parts:["parts"],
+  multivar:["multiple_regression","correlation_matrix"],nested:[n===2?"nested_t":"nested_anova"]}[t.kind]||[]}
+function migration_panel(){const im=S.imported;if(!im||im.pid!==S.pid)return "";const o=S.ov;
+ const rows=o.tables.map(t=>{const have=o.analyses.some(a=>a.table===t.id),opts=suggest(t).filter(id=>S.cat.analyses.some(a=>a.id===id)&&(!t.yformat||S.cat.summary.analyses.includes(id)));
+  return `<tr><td>${esc(t.name)}</td><td>${esc(label("tables",t.kind))}</td><td>${have?'<span class="sm">already analysed</span>':opts.map(id=>`<button data-sug="${t.id}|${id}">${esc(label("analyses",id))}</button>`).join(" ")}</td></tr>`}).join("");
+ return `<div class="card migr"><div class="row"><b>Opened from Prism: ${esc(im.file)}</b><button id="mig_x" style="margin-left:auto">Hide</button></div>
+ <p class="sm">${o.tables.length===1?"1 data table read, with a graph.":o.tables.length+" data tables read, each with a graph."} ${im.newer?"Prism's own analyses and graph formatting are not carried over from .prism files: keep your original file.":"Prism's own analyses and graph formatting are not shown here; they stay inside the file and are written back unchanged when you download the .pzfx."} ${esc(im.note)}</p>
+ ${im.unmodeled.length?`<p class="sm">Kept but not shown: ${im.unmodeled.map(u=>esc(u.title||u.id)+" ("+esc(u.type)+")").join(", ")}.</p>`:""}
+ ${rows?`<table class="r"><tr><th>Table</th><th>Kind</th><th>Usual analysis, one click</th></tr>${rows}</table>`:""}</div>`}
+async function groups(){const d=await api("GET","/groups");
+ const b=modal("Groups",`<p class="sm">A group is a list of the account e-mail addresses you can share projects with. Save an empty list to remove it.</p>
+ ${Object.entries(d.groups).map(([n,m])=>`<p><b>${esc(n)}</b>: ${m.map(esc).join(", ")}</p>`).join("")}
+ <label class="field"><span>Group name</span><input type="text" id="gn"></label><label class="field"><span>Members (separated by spaces or commas)</span><input type="text" id="gm"></label><button class="pri" id="gs">Save group</button>`);
+ b.querySelector("#gs").onclick=guard(async()=>{await api("POST","/groups",{name:b.querySelector("#gn").value,members:b.querySelector("#gm").value});groups()})}
+// ---------- workspace ----------
+const P=()=>"/projects/"+encodeURIComponent(S.pid);
+async function openProject(pid){S.pid=pid;S.ov=await api("GET",P()+"/overview");S.view={type:"home"};workspace()}
+function workspace(){
+ const shared=S.ov.role!=="owner";
+ app.innerHTML=top_bar(`<a data-home2>← Projects</a><b>${esc(S.ov.name)}</b>${shared?`<span class="badge">shared: ${esc(S.ov.role)}</span>`:""}
+  <button id="lay">Page layout</button>${S.demo?"":`${shared||S.local?"":'<button id="shr">Share</button>'}<button id="ver">Versions</button><button id="com">Comments</button>`}<a href="/api${P()}/download.pzfx">Download .pzfx</a>`)+`<div class="layout"><nav id="nav"></nav><main id="main"></main></div>`;
+ wire_top();$("[data-home2]").onclick=()=>home();$("#lay").onclick=()=>layout_dialog();
+ if($("#shr"))$("#shr").onclick=guard(share_dialog);if($("#ver"))$("#ver").onclick=guard(versions_dialog);if($("#com"))$("#com").onclick=guard(comments_dialog);
+ nav();view()}
+function nav(){const o=S.ov,v=S.view,on=(t,i)=>v.type===t&&v.id===i?" on":"";
+ const item=(t,x,extra)=>`<a class="it${on(t,x.id)}" data-v="${t}" data-id="${esc(x.id)}" title="${esc(x.name)}">${esc(x.name)}${extra||""}</a>`;
+ $("#nav").innerHTML=`<input type="search" id="navq" placeholder="Search sheets" value="${esc(S.navq||"")}" style="width:100%;margin-bottom:6px"><a class="it${v.type==="home"?" on":""}" data-v="home">Overview</a>
+ <h3>Data tables</h3>${o.tables.map(t=>item("table",t,t.derived?'<span class="badge">calculated</span>':"")).join("")}<button class="add" data-new="table">New table</button>
+ <h3>Analyses</h3>${o.analyses.map(a=>item("analysis",a)).join("")}<button class="add" data-new="analysis">Analyse</button>
+ <h3>Graphs</h3>${o.graphs.map(g=>item("graph",g)).join("")}<button class="add" data-new="graph">New graph</button>`;
+ $$("[data-v]",$("#nav")).forEach(a=>a.onclick=()=>go(a.dataset.v,a.dataset.id));
+ $$("[data-new]",$("#nav")).forEach(a=>a.onclick=()=>({table:new_table,analysis:new_analysis,graph:new_graph})[a.dataset.new]());
+ const filt=()=>{const q=(S.navq||"").toLowerCase();$$("a.it[data-id]",$("#nav")).forEach(a=>a.style.display=!q||a.title.toLowerCase().includes(q)?"":"none")};
+ $("#navq").oninput=e=>{S.navq=e.target.value;filt()};filt()}
+function go(type,id){S.view={type,id};nav();view()}
+async function view(){const m=$("#main"),v=S.view;try{
+ await ({home:home_view,table:table_view,analysis:analysis_view,graph:graph_view})[v.type](m,v.id)}catch(e){m.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+const img=(gid,dpi)=>`/api${P()}/graphs/${gid}/image.png?dpi=${dpi}&v=${Date.now()}`;
+const label=(list,id)=>S.cat[list].find(x=>x.id===id)?.label||id;
+function home_view(m){const o=S.ov;
+ m.innerHTML=migration_panel()+`<h2>${esc(o.name)}</h2><p class="sm">${o.tables.length} tables · ${o.analyses.length} analyses · ${o.graphs.length} graphs. Edit a value in a table and every linked result and graph is recalculated.</p>
+ <div class="thumbs">${o.graphs.map(g=>`<div><div class="sm">${esc(g.name)}</div><img class="gr" data-g="${g.id}" loading="lazy" src="${img(g.id,60)}" alt="${esc(g.name)}"></div>`).join("")}</div>
+ ${o.analyses.length?`<h4>Analyses</h4><table class="r"><tr><th>Name</th><th>Method</th><th>Table</th></tr>${o.analyses.map(a=>`<tr><td><a data-a="${a.id}">${esc(a.name)}</a></td><td>${esc(label("analyses",a.type))}</td><td>${esc(o.tables.find(t=>t.id===a.table)?.name)}</td></tr>`).join("")}</table>`:""}
+ ${o.tables.length?"":'<p>Start with <b>New table</b> on the left.</p>'}`;
+ $$("[data-a]",m).forEach(a=>a.onclick=()=>go("analysis",a.dataset.a));$$("img[data-g]",m).forEach(i=>i.onclick=()=>go("graph",i.dataset.g));
+ if($("#mig_x"))$("#mig_x").onclick=()=>{S.imported=null;home_view(m)};
+ $$("[data-sug]",m).forEach(b=>b.onclick=guard(async()=>{const [tid,type]=b.dataset.sug.split("|"),t=o.tables.find(x=>x.id===tid);
+  const r=await api("POST",P()+"/analyses",{table:tid,type,params:{},name:label("analyses",type)+" - "+t.name});S.ov={...r.overview,role:S.ov.role};go("analysis",r.id)}))}
+// ---- new things ----
+function new_table(){const b=modal("New data table",`<p class="sm">Choose by how your data are organised.</p><div class="cards">${S.cat.tables.map(t=>`<button class="pick" data-k="${t.id}"><b>${esc(t.label)}</b><span class="sm">${esc(t.description)}<br><i>${esc(t.example)}</i></span></button>`).join("")}</div>
+ <div class="row"><label>Name <input type="text" id="tn" value="Data ${S.ov.tables.length+1}"></label><label>Replicates (nested: subgroups per group) <input type="number" id="tr" value="3" min="1" max="64" style="width:70px"></label></div>
+ <div class="row"><label>Values in XY and grouped tables <select id="tm"><option value="">individual replicates</option>${["SDN","SEN","CVN","SD","SE","low-high","upper-lower-limits"].map(k=>`<option value="${k}">${esc(S.cat.summary.formats[k].join(", "))}</option>`).join("")}</select></label></div>
+ <div class="row"><button class="pri" id="tc">Create empty table</button><label class="sm">or import Excel / CSV / text <input type="file" id="tf" accept=".xlsx,.csv,.tsv,.txt"></label><button id="tsim">Simulate XY data…</button></div>`);
+ b.querySelector("#tsim").onclick=()=>simulate_dialog();
+ let kind="column";const mark=()=>$$("[data-k]",b).forEach(x=>x.classList.toggle("on",x.dataset.k===kind));$$("[data-k]",b).forEach(x=>x.onclick=()=>{kind=x.dataset.k;mark()});mark();
+ const finish=r=>{S.ov={...r.overview,role:S.ov.role};dlg.close();go("table",r.id)};
+ b.querySelector("#tc").onclick=guard(async()=>{const cols={column:["Group A","Group B","Group C"],xy:["Y"],grouped:["Column A","Column B"],survival:["Group 1","Group 2"],contingency:["Outcome 1","Outcome 2"],parts:["Value"],multivar:["Variable A","Variable B","Variable C"],nested:["Control","Treated"]}[kind];
+  finish(await api("POST",P()+"/tables",{name:b.querySelector("#tn").value,kind,replicates:["xy","grouped","nested"].includes(kind)?+b.querySelector("#tr").value||1:1,format:["xy","grouped"].includes(kind)?b.querySelector("#tm").value:"",columns:cols,rows:10}))});
+ b.querySelector("#tf").onchange=guard(async e=>{const f=e.target.files[0];if(!f)return;finish(await api("POST",P()+"/import-csv?kind="+kind+"&name="+encodeURIComponent(f.name),undefined,await f.arrayBuffer()))})}
+function chooser(title,list,what,preferred,make){if(!S.ov.tables.length)return alert("Create a data table first.");
+ let tid=preferred||(S.view.type==="table"?S.view.id:S.ov.tables[0].id);
+ const b=modal(title,`<label class="field"><span>Data table</span><select id="ct">${S.ov.tables.map(t=>`<option value="${t.id}" ${t.id===tid?"selected":""}>${esc(t.name)} (${esc(label("tables",t.kind))})</option>`).join("")}</select></label><div id="cl"></div>`);
+ const draw=()=>{const t=S.ov.tables.find(x=>x.id===tid),fit=list.filter(x=>t.yformat?(what==="analysis"?S.cat.summary.analyses.includes(x.id)&&(x.tables.includes(t.kind)||x.tables.includes("column")):["grouped","scatter","line"].includes(x.id)&&x.tables.includes(t.kind)):x.tables.includes(t.kind)),groups=[...new Set(fit.map(x=>x.group||""))];
+  b.querySelector("#cl").innerHTML=fit.length?groups.map(g=>`${g?`<h4>${esc(g)}</h4>`:""}<div class="cards">${fit.filter(x=>(x.group||"")===g).map(x=>`<button class="pick" data-id="${x.id}"><b>${esc(x.label)}</b>${x.description?`<span class="sm">${esc(x.description)}</span>`:""}</button>`).join("")}</div>`).join(""):`<p>No ${what} for this kind of table.</p>`;
+  $$("[data-id]",b).forEach(x=>x.onclick=guard(()=>make(fit.find(y=>y.id===x.dataset.id),S.ov.tables.find(y=>y.id===tid))))};
+ b.querySelector("#ct").onchange=e=>{tid=e.target.value;draw()};draw()}
+function new_analysis(){chooser("Analyse",S.cat.analyses,"analysis",null,async(a,t)=>{
+ const r=await api("POST",P()+"/analyses",{table:t.id,type:a.id,params:{},name:a.label+" - "+t.name});S.ov={...r.overview,role:S.ov.role};dlg.close();go("analysis",r.id)})}
+function new_graph(){chooser("New graph",S.cat.graphs,"graph",null,async(g,t)=>{
+ const linked=S.ov.analyses.find(a=>a.table===t.id&&g.analyses.includes(a.type));
+ if(["survival","dendrogram","silhouette","pca","forest"].includes(g.id)&&!linked)throw new Error("First run the matching analysis on this table: "+g.analyses.map(x=>label("analyses",x)).join(" or ")+".");
+ const r=await api("POST",P()+"/graphs",{kind:g.id,table:t.id,analysis:linked?linked.id:null,style:{},name:g.label+" - "+t.name});S.ov={...r.overview,role:S.ov.role};dlg.close();go("graph",r.id)})}
+// ---- table ----
+async function table_view(m,tid){const t=await api("GET",P()+"/tables/"+tid),ex=new Set(t.excluded.map(e=>e.join()));
+ const xy=t.kind==="xy"||t.kind==="survival",named=["grouped","contingency","parts","multivar"].includes(t.kind),nr=Math.min(Math.max(t.rows+3,8),1003),locked=t.frozen||!!t.derived;
+ const hdr=`<tr><th class="rt">${named?"Row":"#"}</th>${xy?`<th>${esc(t.x.title||"X")}</th>`:""}${t.colinfo.map((c,ci)=>`<th colspan="${c.subcolumns}"><input data-ct="${ci}" value="${esc(c.title)}" style="font-weight:600;text-align:center">${t.kind==="multivar"?`<div class="sm">${String.fromCharCode(65+ci%26)}</div>`:""}${t.yformat?`<div class="sm">${S.cat.summary.formats[t.yformat].map(esc).join(" · ")}</div>`:""}</th>`).join("")}</tr>`;
+ let rows="";for(let r=0;r<nr;r++){const d=t.rows_data[r];
+  rows+=`<tr><td class="rt">${named?`<input data-rt="${r}" value="${esc(d?.title||"")}" placeholder="${r+1}">`:`<span style="padding:0 8px">${r+1}</span>`}</td>${xy?`<td><input data-c="-1" data-s="0" data-r="${r}" value="${esc(d?.x?.[0]??"")}"></td>`:""}`;
+  t.colinfo.forEach((c,ci)=>{for(let s=0;s<c.subcolumns;s++){const v=d?.cells?.[ci]?.[s]??"";rows+=`<td><input data-c="${ci}" data-s="${s}" data-r="${r}" class="${ex.has([ci,s,r].join())?"ex":""}" value="${esc(v)}"></td>`}});rows+="</tr>"}
+ m.innerHTML=`<div class="row"><h2 style="margin:0">${esc(t.name)}</h2><span class="sm">${esc(label("tables",t.kind))}</span></div>
+ <div class="row"><button class="pri" id="an">Analyse</button><button class="pri" id="gr">New graph</button><button id="tr">Transform</button><button id="dup">Duplicate</button><button id="fam">Duplicate with analyses and graphs</button>${["column","grouped","contingency","parts"].includes(t.kind)?'<button id="tp">Transpose</button>':""}<button id="ren">Rename</button>${locked?"":'<button id="addc">Add column</button><button id="srt">Sort rows</button>'}${t.derived?"":`<button id="frz">${t.frozen?"Unfreeze":"Freeze"}</button>`}<a href="/api${P()}/tables/${tid}/data.csv">CSV</a><button class="danger" id="del">Delete</button></div>
+ <p class="sm">${t.derived?"Calculated from another table: it follows its source and cannot be edited.":t.frozen?"Frozen: unfreeze to edit.":"Edit cells (Tab/Enter). Paste a block from Excel into any cell. Alt+click a value to exclude or include it. Blank = missing."}</p>
+ <div class="scroll"><table class="g">${hdr}${rows}</table></div><div id="linked"></div>`;
+ if(locked)$$("table.g input",m).forEach(i=>i.readOnly=true);
+ const post=async(a,b)=>{const r=await api("POST",P()+"/tables/"+tid+"/"+a,b);S.ov={...r.overview,role:S.ov.role};nav();return r};
+ const edit=guard(async(a,b,redraw)=>{await post(a,b);redraw?view():linked(tid)});
+ if(!locked){$$("input[data-r]",m).forEach(i=>{i.onchange=()=>edit("cell",{col:+i.dataset.c,sub:+i.dataset.s,row:+i.dataset.r,value:i.value});
+  i.onclick=e=>{if(e.altKey)edit("exclude",{col:+i.dataset.c,sub:+i.dataset.s,row:+i.dataset.r,excluded:!i.classList.contains("ex")},true)};
+  i.onpaste=e=>{const tx=e.clipboardData.getData("text");if(!/[\t\n]/.test(tx.trim()))return;e.preventDefault();
+   const rr=tx.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(l=>l.split("\t")),cells=[],r0=+i.dataset.r,slots=[];
+   if(xy)slots.push([-1,0]);t.colinfo.forEach((c,ci)=>{for(let s=0;s<c.subcolumns;s++)slots.push([ci,s])});
+   const k0=slots.findIndex(x=>x[0]===+i.dataset.c&&x[1]===+i.dataset.s);
+   rr.forEach((row,ri)=>row.forEach((v,j)=>{const sl=slots[k0+j];if(sl)cells.push({col:sl[0],sub:sl[1],row:r0+ri,value:v})}));
+   edit("cells",{cells},true)}});
+  $$("input[data-ct]",m).forEach(i=>i.onchange=()=>edit("column-title",{col:+i.dataset.ct,title:i.value}));
+  $$("input[data-rt]",m).forEach(i=>i.onchange=()=>edit("row-title",{row:+i.dataset.rt,title:i.value}))}
+ $("#an").onclick=()=>new_analysis();$("#gr").onclick=()=>new_graph();
+ $("#tr").onclick=()=>transform_dialog(t);
+ $("#dup").onclick=guard(async()=>{const r=await post("duplicate",{});go("table",r.id)});
+ $("#fam").onclick=guard(async()=>{const r=await post("duplicate",{family:true});go("table",r.id)});
+ if($("#tp"))$("#tp").onclick=guard(async()=>{const r=await post("transpose",{});go("table",r.id)});
+ $("#ren").onclick=()=>{const n=prompt("Table name",t.name);if(n)edit("rename",{name:n},true)};
+ if($("#addc"))$("#addc").onclick=()=>edit("columns",{title:""},true);
+ if($("#srt"))$("#srt").onclick=()=>{const opts=[...(named?[[-2,"Row titles"]]:[]),...(xy?[[-1,t.x.title||"X"]]:[]),...t.colinfo.map((c,ci)=>[ci,c.title])];
+  const b=modal("Sort rows",`<p class="sm">Whole rows move together, with their titles and excluded marks. Blank cells go last.</p><label class="field"><span>By</span><select id="sc">${opts.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label><label><input type="checkbox" id="sd"> Largest first</label><div class="row"><button class="pri" id="sgo">Sort</button></div>`);
+  b.querySelector("#sgo").onclick=guard(async()=>{await post("sort",{col:+b.querySelector("#sc").value,descending:b.querySelector("#sd").checked});dlg.close();view()})};
+ if($("#frz"))$("#frz").onclick=()=>edit("freeze",{frozen:!t.frozen},true);
+ $("#del").onclick=guard(async()=>{if(confirm("Delete this table and its analyses and graphs?")){const r=await api("DELETE",P()+"/tables/"+tid);S.ov={...r.overview,role:S.ov.role};go("home")}});
+ await linked(tid)}
+function simulate_dialog(){const models=(S.cat.analyses.find(a=>a.id==="nonlin")?.fields||[]).find(f=>f.name==="model")?.options||[];
+ const b=modal("Simulate XY data",`<p class="sm">An XY table from an equation plus random Gaussian scatter: for planning experiments, teaching, or checking how well a fit recovers known values.</p>
+ <label class="field"><span>Equation</span><select id="sm">${models.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>
+ <label class="field"><span>Your own equation (if chosen above)</span><input type="text" id="se" placeholder="Y0*exp(-K*X)"></label>
+ <label class="field"><span>Parameter values</span><input type="text" id="sv" placeholder="Bottom=0, Top=100, LogEC50=-6, HillSlope=1"></label>
+ <div class="row"><label>X from <input type="number" id="sx0" value="0" step="any" style="width:80px"></label><label>to <input type="number" id="sx1" value="10" step="any" style="width:80px"></label>
+ <label>X values <input type="number" id="sn" value="10" min="2" max="5000" style="width:70px"></label><label><input type="checkbox" id="slog"> log spacing (from/to are powers of 10)</label></div>
+ <div class="row"><label>Replicates <input type="number" id="sr" value="3" min="1" max="64" style="width:60px"></label><label>Scatter SD <input type="number" id="ssd" value="5" step="any" style="width:80px"></label>
+ <select id="ssc"><option value="constant">same SD everywhere</option><option value="percent">SD as % of Y</option></select><label>Seed <input type="number" id="sseed" style="width:80px" placeholder="random"></label></div>
+ <div class="row"><button class="pri" id="sgo">Create table</button></div>`);
+ b.querySelector("#sgo").onclick=guard(async()=>{const v=id=>b.querySelector(id).value;const r=await api("POST",P()+"/simulate",{model:v("#sm"),equation:v("#se"),values:v("#sv"),x_start:+v("#sx0"),x_end:+v("#sx1"),points:+v("#sn"),spacing:b.querySelector("#slog").checked?"log":"linear",replicates:+v("#sr"),sd:+v("#ssd"),scatter:v("#ssc"),seed:v("#sseed")});
+  S.ov={...r.overview,role:S.ov.role};dlg.close();go("table",r.id)})}
+function transform_dialog(t){const b=modal("Transform "+t.name,`<p class="sm">Makes a new table that follows this one when its data change.</p>
+ <label class="field"><span>Operation</span><select id="to">${S.cat.transforms.map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join("")}</select></label>
+ <label class="field" id="tv"><span>Constant</span><input type="number" step="any" id="tk" value="1"></label>
+ <label class="field" id="tfw"><span>Formula or condition, with column letters (${t.columns.map((c,i)=>String.fromCharCode(65+i%26)+" = "+esc(c)).join(", ")})</span><input type="text" id="tx" placeholder="B/A   or   A>50"></label>
+ <label class="field" id="tt"><span>Name of the new column</span><input type="text" id="th"></label><button class="pri" id="tg">Create</button>`);
+ const op=b.querySelector("#to"),show=()=>{b.querySelector("#tv").hidden=!["add","multiply"].includes(op.value);b.querySelector("#tfw").hidden=!["filter","formula"].includes(op.value);b.querySelector("#tt").hidden=op.value!=="formula"};op.onchange=show;show();
+ b.querySelector("#tg").onclick=guard(async()=>{const r=await api("POST",P()+"/derive",{table:t.id,op:op.value,value:+b.querySelector("#tk").value,formula:b.querySelector("#tx").value,title:b.querySelector("#th").value});S.ov={...r.overview,role:S.ov.role};dlg.close();go("table",r.id)})}
+async function linked(tid){const el=$("#linked");if(!el)return;const o=S.ov,as=o.analyses.filter(a=>a.table===tid),gs=o.graphs.filter(g=>g.table===tid);
+ if(!as.length&&!gs.length){el.innerHTML='<p class="sm">No analyses or graphs are linked to this table yet.</p>';return}
+ let h='<h4>Linked results</h4>';
+ for(const a of as){let r;try{r=(await api("GET",P()+"/analyses/"+a.id)).result}catch(e){r={error:e.message}}
+  h+=`<div class="row"><a data-a="${a.id}"><b>${esc(a.name)}</b></a> ${r.error?`<span class="err">${esc(r.error)}</span>`:headline(r)}</div>`}
+ h+=`<div class="thumbs">${gs.map(g=>`<img class="gr" data-g="${g.id}" src="${img(g.id,60)}" alt="${esc(g.name)}">`).join("")}</div>`;
+ el.innerHTML=h;$$("[data-a]",el).forEach(a=>a.onclick=()=>go("analysis",a.dataset.a));$$("img[data-g]",el).forEach(i=>i.onclick=()=>go("graph",i.dataset.g))}
+// ---- results ----
+const fmt=v=>typeof v==="number"?(Math.abs(v)>=1e6||(v!==0&&Math.abs(v)<1e-3)?v.toExponential(3):+v.toPrecision(5)):v===true?"Yes":v===false?"No":v??"";
+function pv(p){return p==null?"":`<span class="${p<.05?"sig":"ns"}">${p<1e-4?"<0.0001":p.toFixed(4)}</span>`}
+// Prism's "P value summary" (GP style)
+const stars=p=>p==null||typeof p!=="number"?"":p<1e-4?"****":p<1e-3?"***":p<.01?"**":p<.05?"*":"ns";
+function headline(r){if(r.p!=null)return "P = "+pv(r.p)+` ${stars(r.p)} <span class="sm">${esc(r.test)}</span>`;if(r.logrank)return "P = "+pv(r.logrank.p)+` ${stars(r.logrank.p)} <span class="sm">log-rank</span>`;
+ if(r.table)return r.table.filter(x=>x.p!=null).map(x=>esc(x.source)+": P = "+pv(x.p)+" "+stars(x.p)).join(" · ");return `<span class="sm">${esc(r.test||"")}</span>`}
+const HIDDEN=new Set(["test","curve","fits","linkage","labels","values","assignment","silhouettes","scores","residuals","plot","series"]);
+// Result names in the words Prism users read every day
+const LABELS={p:"P value",significant_0_05:"Significant (P < 0.05)?",passes_0_05:"Passed normality test (alpha = 0.05)?",df:"DF",df_between:"DF (between groups)",df_within:"DF (residual)",
+ df_numerator:"DFn",df_denominator:"DFd",df_error:"DF (residual)",ss_between:"SS (between groups)",ss_within:"SS (residual)",ms_between:"MS (between groups)",ms_within:"MS (residual)",
+ ss:"SS",ms:"MS",r_squared:"R squared",adjusted_r_squared:"Adjusted R squared",r:"r",n:"N",n_values:"Number of values",sd:"SD",sem:"SEM",se:"Std. Error",cv_percent:"Coefficient of variation (%)",
+ mean:"Mean",median:"Median",min:"Minimum",max:"Maximum",q1:"25% Percentile",q3:"75% Percentile",title:"Data set",group:"Group",source:"Source of variation",
+ mean_difference:"Mean Diff.",difference:"Difference",ci95:"95% CI",ci95_difference:"95% CI of diff.",ci95_of_mean:"95% CI of mean",aicc:"AICc",sy_x:"Sy.x",ssr:"Sum of squares",
+ cohens_d:"Cohen's d",hazard_ratio:"Hazard ratio",odds_ratio:"Odds ratio",relative_risk:"Relative risk",fisher_exact_p:"Fisher's exact test P value",chi_square:"Chi-square",
+ shapiro_wilk_p:"Shapiro-Wilk P value",dagostino_pearson_p:"D'Agostino-Pearson P value",p_raw:"Unadjusted P value",best_fit:"Best-fit value",hill_slope:"Hill slope",
+ mean_rank_difference:"Mean rank diff.",mean_rank:"Mean rank",geometric_mean:"Geometric mean",x_intercept:"X intercept",intercept:"Y intercept",slope:"Slope",events:"Events",censored:"Censored",
+ median_survival:"Median survival",greenhouse_geisser_epsilon:"Greenhouse-Geisser epsilon",p_greenhouse_geisser:"P value (Greenhouse-Geisser)",bartlett_p:"Bartlett's test P value",
+ brown_forsythe_p:"Brown-Forsythe test P value",brown_forsythe_F:"Brown-Forsythe F",intraclass_correlation:"Intraclass correlation",comparison:"Comparison",summary:"Summary"};
+const WORDS={sd:"SD",sem:"SEM",se:"Std. Error",df:"DF",ss:"SS",ms:"MS",ci95:"95% CI",pi:"PI",aicc:"AICc",auc:"AUC",ec50:"EC50",ic50:"IC50",x:"X",y:"Y",n:"N",p:"P value"};
+const nice=k=>{const key=k.replace(/\./g,"_");if(LABELS[key])return esc(LABELS[key]);
+ const w=key.split("_").map(x=>WORDS[x]||x);if(w[0]==="95% CI"&&w.length>1)return esc("95% CI of "+w.slice(1).join(" "));if(w[0]==="Std. Error"&&w.length>1)return esc("Std. Error of "+w.slice(1).join(" "));
+ const s=w.join(" ");return esc(s.charAt(0).toUpperCase()+s.slice(1))};
+const isP=k=>/(^p$|_p$|^p_)/.test(k);
+const cell=(k,v)=>Array.isArray(v)?v.map(fmt).map(esc).join(v.length===2?" to ":", "):isP(k)&&typeof v==="number"?pv(v):esc(fmt(v));
+const TITLES={table:"ANOVA table",tukey:"Tukey's multiple comparisons test",parameters:"Best-fit values",comparisons:"Multiple comparisons",groups:"Descriptive statistics",
+ nested_anova_table:"Nested ANOVA table",bins:"Frequency distribution",cutoffs:"Cut-offs",subgroups:"Subgroups",columns:"Columns"};
+function render_result(r){if(r.error)return `<p class="err">${esc(r.error)}</p>`;let h=r.test?`<h4>${esc(r.test)}</h4>`:"",scalars="",tables="";
+ // Prism's compact lines: "F (DFn, DFd)" and "t, df"
+ const dfn=r.df_between??r.df_numerator,dfd=r.df_within??r.df_denominator;
+ if(typeof r.F==="number"&&dfn!=null&&dfd!=null)scalars+=`<dt>F (DFn, DFd)</dt><dd>F (${esc(fmt(dfn))}, ${esc(fmt(dfd))}) = ${esc(fmt(r.F))}</dd>`;
+ if(typeof r.t==="number"&&typeof r.df==="number")scalars+=`<dt>t, df</dt><dd>t = ${esc(fmt(Math.abs(r.t)))}, df = ${esc(fmt(r.df))}</dd>`;
+ for(const [k,v] of Object.entries(r)){
+  if(HIDDEN.has(k)&&!(k==="values"&&typeof v==="string"))continue;
+  if(k==="matrix"||k==="p_matrix"){const rows=v.rows||v.names;tables+=`<h4>${k==="matrix"?"Matrix":"P values"}</h4><div class="scroll"><table class="r"><tr><th></th>${v.names.map(n=>`<th>${esc(n)}</th>`).join("")}</tr>${v.values.map((row,i)=>`<tr><th>${esc(rows[i])}</th>${row.map(x=>`<td>${esc(fmt(x))}</td>`).join("")}</tr>`).join("")}</table></div>`}
+  else if(k==="curves"){tables+=table_of("Survival groups",v.map(c=>({group:c.title,n:c.n,events:c.events,censored:c.censored,median_survival:c.median})))}
+  else if(k==="logrank"){tables+=table_of("Log-rank (Mantel-Cox) test",[{chi_square:v.chi_square,df:v.df,p:v.p}])}
+  else if(v&&typeof v==="object"&&!Array.isArray(v)){tables+=`<h4>${TITLES[k]||nice(k)}</h4>`+render_result(v)}
+  else if(Array.isArray(v)&&v.length&&typeof v[0]==="object"){tables+=table_of(TITLES[k]||nice(k),v)}
+  else if(v===null||typeof v!=="object"||Array.isArray(v)){scalars+=`<dt>${nice(k)}</dt><dd>${cell(k,v)}</dd>`;if(k==="p"&&typeof v==="number")scalars+=`<dt>P value summary</dt><dd>${stars(v)}</dd>`}}
+ return h+(scalars?`<dl>${scalars}</dl>`:"")+tables}
+function table_of(title,rows){
+ // "A vs. B" in one column, and a P value summary next to each P value, as Prism lays out comparisons
+ rows=rows.map(x=>{if(x.a!=null&&x.b!=null&&x.comparison==null){const {a,b,...rest}=x;x={comparison:a+" vs. "+b,...rest}}
+  const o={};for(const [k,v] of Object.entries(x)){o[k]=v;if(isP(k)&&typeof v==="number"&&!("summary" in x)&&k!=="p_raw")o["summary"+(k==="p"?"":"_"+k)]=stars(v)}return o});
+ const keys=[...new Set(rows.flatMap(x=>Object.keys(x)))];
+ const diff=keys.includes("mean_difference"),adj=/Tukey/.test(title)||keys.includes("p_raw");
+ const head=k=>k.startsWith("summary_")?"Summary":diff&&k==="ci95"?"95% CI of diff.":adj&&k==="p"?"Adjusted P Value":nice(k);
+ return `<h4>${title}</h4><div class="scroll"><table class="r"><tr>${keys.map(k=>`<th>${head(k)}</th>`).join("")}</tr>${rows.slice(0,500).map(x=>"<tr>"+keys.map(k=>`<td>${cell(k,x[k])}</td>`).join("")+"</tr>").join("")}</table></div>`}
+async function analysis_view(m,aid){const res=await api("GET",P()+"/analyses/"+aid),t=S.ov.tables.find(x=>x.id===res.table),info=S.cat.analyses.find(a=>a.id===res.type)||{fields:[],label:res.type};
+ m.innerHTML=`<div class="row"><h2 style="margin:0">${esc(res.name)}</h2><span class="sm">${esc(info.label)} of <a id="tl">${esc(t.name)}</a></span><button id="gr">Graph it</button><button class="danger" id="del">Delete</button></div>
+ ${info.fields.length?`<div class="card" style="margin:8px 0" id="opts">${info.fields.filter(f=>!f.summary_only||t.yformat).map(f=>field(f,res.params[f.name],t.columns)).join("")}</div>`:""}<div>${render_result(res.result)}</div>`;
+ $("#tl").onclick=()=>go("table",res.table);$("#gr").onclick=()=>chooser("New graph",S.cat.graphs.filter(g=>g.analyses.includes(res.type)),"graph",res.table,async(g,tab)=>{
+  const r=await api("POST",P()+"/graphs",{kind:g.id,table:tab.id,analysis:aid,style:{},name:g.label+" - "+tab.name});S.ov={...r.overview,role:S.ov.role};dlg.close();go("graph",r.id)});
+ const box=$("#opts");if(box)box.onchange=guard(async()=>{const r=await api("PUT",P()+"/analyses/"+aid,{params:{...res.params,...read(box,info.fields.filter(f=>!f.summary_only||t.yformat))}});S.ov={...r.overview,role:S.ov.role};await analysis_view(m,aid)});
+ $("#del").onclick=guard(async()=>{if(confirm("Delete this analysis?")){const r=await api("DELETE",P()+"/analyses/"+aid);S.ov={...r.overview,role:S.ov.role};go("home")}})}
+// ---- graph ----
+async function graph_view(m,gid){const g=S.ov.graphs.find(x=>x.id===gid),st=g.style||{},t=S.ov.tables.find(x=>x.id===g.table);
+ const info=S.cat.graphs.find(x=>x.id===g.kind)||{fields:[],analyses:[]},an=S.ov.analyses.filter(a=>a.table===g.table&&info.analyses.includes(a.type));
+ const fields=[...info.fields,...S.cat.style];
+ m.innerHTML=`<div class="row"><h2 style="margin:0">${esc(g.name)}</h2><span class="sm">from <a id="tl">${esc(t.name)}</a></span><button id="ren">Rename</button><button id="dup">Duplicate</button><button class="danger" id="del">Delete</button></div>
+ <div class="graphwrap"><div><div id="img"></div><div id="gerr" class="err"></div><div class="row">Export at <input id="dpi" type="number" value="300" min="30" max="1200" style="width:75px"> dpi ${["png","tiff","pdf","eps","svg"].map(f=>`<button data-x="${f}">${f.toUpperCase()}</button>`).join("")}</div></div>
+ <div class="inspector" id="insp"><label class="field"><span>Graph type</span><select id="gk">${S.cat.graphs.filter(x=>x.tables.includes(t.kind)).map(x=>`<option value="${x.id}" ${g.kind===x.id?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+ ${info.analyses.length?`<label class="field"><span>Linked analysis</span><select id="gan"><option value="">(none)</option>${an.map(a=>`<option value="${a.id}" ${g.analysis===a.id?"selected":""}>${esc(a.name)}</option>`).join("")}</select></label>`:""}
+ <div id="sty">${fields.map(f=>field(f,st[f.name],t.columns)).join("")}</div></div></div>`;
+ const show=async()=>{const r=await fetch(img(gid,110));if(!r.ok){$("#img").innerHTML="";$("#gerr").textContent=(await r.json()).error;return}
+  $("#gerr").textContent="";$("#img").innerHTML=`<img class="gr edit" title="Click the title, an axis or the data to edit them" src="${URL.createObjectURL(await r.blob())}" alt="${esc(g.name)}">`;
+  $("#img img").onclick=e=>edit_part(e)};
+ // Click on the graph to edit the part under the pointer, as with a double-click in Prism
+ const PARTS=[["Title",["title","font","font_size"]],["Y axis",["ylabel","ymin","ymax","log_y","grid"]],["X axis",["xlabel","xmin","xmax"]],["Data",["palette","colors","symbol","symbol_size","line_width","error","stars","legend"]]];
+ const edit_part=e=>{const b=e.target.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height;
+  const [name,want]=PARTS[fy<.11?0:fx<.13?1:fy>.87?2:3],fs=want.map(n=>fields.find(f=>f.name===n)).filter(Boolean);
+  const box=modal("Edit "+name.toLowerCase(),`${fs.map(f=>field(f,st[f.name],t.columns)).join("")}<p class="sm">Changes apply at once. All settings stay in the panel at the side.</p>`);
+  box.onchange=async()=>{Object.assign(st,read(box,fs));await put({style:st});show()};
+  dlg.addEventListener("close",()=>graph_view(m,gid),{once:true})};
+ const put=guard(async b=>{const r=await api("PUT",P()+"/graphs/"+gid,b);S.ov={...r.overview,role:S.ov.role};nav()});
+ $("#sty").onchange=async e=>{const name=e.target.dataset.f||e.target.dataset.m;const f=fields.find(x=>x.name===name);if(!f)return;
+  Object.assign(st,read($("#sty"),[f]));await put({style:st});show()};
+ $("#gk").onchange=async e=>{await put({kind:e.target.value,analysis:null});graph_view(m,gid)};
+ if($("#gan"))$("#gan").onchange=async e=>{await put({analysis:e.target.value});graph_view(m,gid)};
+ $$("[data-x]",m).forEach(a=>a.onclick=()=>location.href=`/api${P()}/graphs/${gid}/image.${a.dataset.x}?dpi=${$("#dpi").value}&download=1`);
+ $("#tl").onclick=()=>go("table",g.table);
+ $("#ren").onclick=async()=>{const n=prompt("Graph name",g.name);if(n){await put({name:n});view()}};
+ $("#dup").onclick=guard(async()=>{const r=await api("POST",P()+"/graphs",{kind:g.kind,table:g.table,analysis:g.analysis,style:st,name:g.name+" (copy)"});S.ov={...r.overview,role:S.ov.role};go("graph",r.id)});
+ $("#del").onclick=guard(async()=>{if(confirm("Delete this graph?")){const r=await api("DELETE",P()+"/graphs/"+gid);S.ov={...r.overview,role:S.ov.role};go("home")}});
+ await show()}
+// ---- project dialogs ----
+function layout_dialog(){const gs=S.ov.graphs;if(!gs.length)return alert("Create a graph first.");
+ const b=modal("Page layout",`<p class="sm">Several graphs on one page, lettered A, B, C…</p>${gs.map((g,i)=>`<label class="field chk"><input type="checkbox" value="${g.id}" ${i<4?"checked":""}> <span>${esc(g.name)}</span></label>`).join("")}
+ <div class="row">Columns <input type="number" id="lc" value="2" min="1" max="4" style="width:60px"> Format <select id="lf">${["png","tiff","pdf","eps","svg"].map(f=>`<option>${f}</option>`).join("")}<option value="pptx">PowerPoint (one graph per slide)</option></select> <button class="pri" id="lg">Download</button></div>`);
+ b.querySelector("#lg").onclick=()=>{const ids=$$("input[type=checkbox]",b).filter(c=>c.checked).map(c=>c.value);if(!ids.length)return;
+  location.href=`/api${P()}/layout?graphs=${ids.join(",")}&columns=${b.querySelector("#lc").value}&format=${b.querySelector("#lf").value}&dpi=300&download=1`}}
+async function share_dialog(){const d=await api("GET",P()+"/share");
+ const b=modal("Share project",`<table class="r">${Object.entries(d.shares).map(([who,role])=>`<tr><td>${esc(who)}</td><td>${esc(role)}</td><td><a data-rm="${esc(who)}" class="err">remove</a></td></tr>`).join("")}</table>
+ <label class="field"><span>Account e-mail address or group name ${Object.keys(d.groups).length?"("+Object.keys(d.groups).map(esc).join(", ")+")":""}</span><input type="text" id="sw"></label>
+ <div class="row"><select id="sr"><option value="view">can view</option><option value="edit">can edit</option></select><button class="pri" id="sa">Share</button></div>`);
+ const send=guard(async(who,role)=>{await api("POST",P()+"/share",{with:who,role});await share_dialog()});
+ b.querySelector("#sa").onclick=()=>send(b.querySelector("#sw").value,b.querySelector("#sr").value);
+ $$("[data-rm]",b).forEach(a=>a.onclick=()=>send(a.dataset.rm,"none"))}
+async function versions_dialog(){const d=await api("GET",P()+"/versions");
+ const b=modal("Versions",`<div class="row"><input type="text" id="vl" placeholder="label, e.g. before outlier removal" style="flex:1"><button class="pri" id="vs">Save this version</button></div>
+ <table class="r">${d.versions.map(v=>`<tr><td>${esc(v.at)}</td><td>${esc(v.label)}</td><td><a data-v="${esc(v.id)}">restore</a></td></tr>`).join("")}</table>${d.versions.length?"":'<p class="sm">No saved versions.</p>'}`);
+ b.querySelector("#vs").onclick=guard(async()=>{await api("POST",P()+"/versions",{label:b.querySelector("#vl").value});await versions_dialog()});
+ $$("[data-v]",b).forEach(a=>a.onclick=guard(async()=>{if(confirm("Restore this version? The current state is saved as a version first.")){await api("POST",P()+"/versions",{restore:a.dataset.v});dlg.close();await openProject(S.pid)}}))}
+async function comments_dialog(){const d=await api("GET",P()+"/comments");
+ const b=modal("Comments",`${d.comments.map(c=>`<p><b>${esc(c.author)}</b> <span class="sm">${esc(c.at)}</span><br>${esc(c.text)}</p>`).join("")||'<p class="sm">No comments yet.</p>'}<textarea id="ct2" rows="3" style="width:100%"></textarea><button class="pri" id="cp">Post</button>`);
+ b.querySelector("#cp").onclick=guard(async()=>{await api("POST",P()+"/comments",{text:b.querySelector("#ct2").value});await comments_dialog()})}
+boot().catch(e=>showLogin(e.message));
+</script></body></html>
