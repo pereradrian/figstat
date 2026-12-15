@@ -1,5 +1,10 @@
 # FigStat
 
+[![Tests](https://github.com/pereradrian/figstat/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pereradrian/figstat/actions/workflows/tests.yml)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+[![Python 3.11 or newer](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Tested on Windows](https://img.shields.io/badge/tested%20on-Windows-0078D4)](https://github.com/pereradrian/figstat/releases)
+
 ![Four graphs made with FigStat: bars with significance stars, a dose-response fit, grouped bars and survival curves](docs/example.png)
 
 Statistics and scientific graphs for laboratories, in the browser. Data tables, analyses and graphs stay **linked**: change a value and every result and graph follows. It opens and saves Prism `.pzfx` files.
