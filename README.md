@@ -1,5 +1,6 @@
 # FigStat
 
+[![Release](https://img.shields.io/github/v/release/pereradrian/figstat)](https://github.com/pereradrian/figstat/releases/latest)
 [![Tests](https://github.com/pereradrian/figstat/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pereradrian/figstat/actions/workflows/tests.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 [![Python 3.11 or newer](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
